@@ -1,0 +1,7 @@
+window,query,calls,mean_ms,max_ms,rows_per_call
+17:00-18:05,"SELECT p.id, p.tracking_code, ... FROM parcels AS p WHERE p.courier_id = $1 AND p.status = ANY ($2) ORDER BY p.created_at, p.id LIMIT $3",1981,4.1,22.0,51
+18:05-20:00,"SELECT p.id, p.tracking_code, ... FROM parcels AS p WHERE p.courier_id = $1 AND p.status = ANY ($2) ORDER BY p.created_at, p.id LIMIT $3",3398,4380.5,5000.0,51
+17:00-18:05,SELECT count(*)::int FROM parcels AS p WHERE p.courier_id = $1 AND p.status = ANY ($2),1981,1.2,6.0,1
+18:05-20:00,SELECT count(*)::int FROM parcels AS p WHERE p.courier_id = $1 AND p.status = ANY ($2),3398,3120.7,5000.0,1
+17:00-18:05,"UPDATE parcels SET courier_id = $1, hub_id = $2, status = $3 WHERE id = $4",1290,0.9,4.0,1
+18:05-20:00,"UPDATE parcels SET courier_id = $1, hub_id = $2, status = $3 WHERE id = $4",2311,1.0,5.0,1

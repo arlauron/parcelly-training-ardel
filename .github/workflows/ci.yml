@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore
+      - name: Formatting
+        run: dotnet format --verify-no-changes --no-restore
+      - name: Build
+        run: dotnet build --no-restore -warnaserror
+      - name: Unit tests
+        run: dotnet test tests/Parcelly.UnitTests --no-build
+  # Day 8: add an "integration" job here (PostgreSQL service container, integration tests, coverage threshold).

@@ -1,0 +1,14 @@
+# PostgreSQL 17 for local work and integration tests: docker compose up -d
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: parcelly
+      POSTGRES_PASSWORD: parcelly   # practice database only
+      POSTGRES_DB: parcelly
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:

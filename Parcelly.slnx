@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Parcelly.Api/Parcelly.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Parcelly.IntegrationTests/Parcelly.IntegrationTests.csproj" />
+    <Project Path="tests/Parcelly.UnitTests/Parcelly.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Parcelly.Perf/Parcelly.Perf.csproj" />
+  </Folder>
+</Solution>
