@@ -38,24 +38,24 @@ public class ParcelRepository(ParcellyDbContext db) : IParcelRepository
     public async Task AddAsync(Parcel parcel) => await db.Parcels.AddAsync(parcel);
 
     public Task SaveChangesAsync() => db.SaveChangesAsync();
-    public async Task<bool> HubExist(int hubId) => await db.Hubs.AnyAsync( h => h.Id == hubId);
+    public async Task<bool> HubExist(int hubId) => await db.Hubs.AnyAsync(h => h.Id == hubId);
     public async Task<List<Parcel>> GetOverdueAsync(
         int hubId,
         DateTimeOffset cutoff,
         int limit
     )
     {
-        return await db.Parcels.Where( p => 
-            db.Couriers.Any( c =>
+        return await db.Parcels.Where(p =>
+            db.Couriers.Any(c =>
                 c.Id == p.CourierId && c.HubId == hubId)
-                && p.CreatedAt <= cutoff 
+                && p.CreatedAt <= cutoff
                 && (
                     p.Status.ToLower() == "created" ||
                     p.Status.ToLower() == "out_for_delivery" ||
                     p.Status.ToLower() == "assigned"
                 )
         )
-        .OrderBy( p => p.CreatedAt)
+        .OrderBy(p => p.CreatedAt)
         .ThenBy(p => p.Id)
         .Take(limit)
         .ToListAsync();

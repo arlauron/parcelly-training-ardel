@@ -1,5 +1,5 @@
+
 using Microsoft.AspNetCore.Mvc;
-using Parcelly.Api.Dtos;
 using Parcelly.Api.Services;
 
 namespace Parcelly.Api.Controllers;
@@ -13,48 +13,58 @@ public class HubsController(IParcelService service) : ControllerBase
         int hubId,
         [FromQuery] string? asOf,
         [FromQuery] int olderThanHours,
-        [FromQuery] int limit = 50
-    )
+        [FromQuery] int limit = 50)
     {
-
-        if(asOf.IsWhiteSpace())
+        if (string.IsNullOrWhiteSpace(asOf))
         {
             return BadRequest(new
             {
                 parameter = "asOf",
-                message = "asOf is missing" 
+                message = "asOf is missing"
             });
         }
 
-        if(olderThanHours < 1 || olderThanHours > 720)
+        if (!DateTimeOffset.TryParse(asOf, out var parsedAsOf))
+        {
+            return BadRequest(new
+            {
+                parameter = "asOf",
+                message = "asOf must be a valid date and time"
+            });
+        }
+
+        if (olderThanHours < 1 || olderThanHours > 720)
         {
             return BadRequest(new
             {
                 parameter = "olderThanHours",
-                message = "olderThanHours parameter is invalid" 
+                message = "olderThanHours parameter is invalid"
             });
         }
 
-        if(limit < 1 || limit > 100)
+        if (limit < 1 || limit > 100)
         {
             return BadRequest(new
             {
                 parameter = "limit",
-                message = "Limit value is invalid" 
+                message = "Limit value is invalid"
             });
         }
-        Console.WriteLine(asOf);
+
         var result = await service.GetOverdueParcelsAsync(
             hubId,
-            DateTimeOffset.Parse(asOf),
+            parsedAsOf,
             olderThanHours,
-            limit
-        );
-        if(result is null)
+            limit);
+
+        if (result is null)
+        {
             return NotFound(new
             {
                 message = $"Hub {hubId} was not found"
-            }) ;
+            });
+        }
+
         return Ok(result);
     }
 }

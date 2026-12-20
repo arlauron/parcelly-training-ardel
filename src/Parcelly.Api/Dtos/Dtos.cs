@@ -13,8 +13,8 @@ public record CourierBoardDto(int CourierId, int TotalOpen, int Page, int PageSi
 public record AssignRequest(int CourierId);
 
 public record OverdueParcelDTO(
-    long ParcelId, 
-    string TrackingCode, 
-    string Status, 
-    int? CourierId, 
+    long ParcelId,
+    string TrackingCode,
+    string Status,
+    int? CourierId,
     double AgeHours);

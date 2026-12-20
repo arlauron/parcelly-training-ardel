@@ -84,7 +84,7 @@ public class ParcelService(IParcelRepository repo) : IParcelService
     )
     {
         var hubExist = await repo.HubExist(hubId);
-        if(!hubExist)
+        if (!hubExist)
         {
             return null;
         }
@@ -96,7 +96,7 @@ public class ParcelService(IParcelRepository repo) : IParcelService
             cutoff,
             limit
         );
-        return parcels.Select( p => new OverdueParcelDTO(
+        return parcels.Select(p => new OverdueParcelDTO(
             p.Id,
             p.TrackingCode,
             p.Status,
@@ -108,5 +108,5 @@ public class ParcelService(IParcelRepository repo) : IParcelService
     private static ParcelDto ToDto(Parcel p) => new(p.Id, p.TrackingCode, p.CustomerId, p.CourierId, p.ServiceLevel,
         p.Status, p.WeightGrams, p.DeclaredValueCents, p.CreatedAt, p.DeliveredAt);
 
-    
+
 }
