@@ -9,7 +9,7 @@ namespace Parcelly.Api.Controllers;
 public class HubsController(IParcelService service) : ControllerBase
 {
     [HttpGet("{hubId:int}/overdue-parcels")]
-    public async Task<ActionResult> GetOverDueParcels (
+    public async Task<ActionResult> GetOverDueParcels(
         int hubId,
         [FromQuery] string? asOf,
         [FromQuery] int olderThanHours,
