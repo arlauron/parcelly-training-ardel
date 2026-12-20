@@ -12,6 +12,12 @@ public interface IParcelService
     Task<Parcel> CreateAsync(Parcel parcel);
     Task<ParcelDto> AssignAsync(long parcelId, int courierId);
     Task<string?> GetLabelAsync(long parcelId);
+    Task<List<OverdueParcelDTO>?> GetOverdueParcelsAsync(
+        int hubId,
+        DateTimeOffset asOf,
+        int olderThanHours,
+        int limit
+    );
 }
 
 public class ParcelService(IParcelRepository repo) : IParcelService
@@ -70,6 +76,37 @@ public class ParcelService(IParcelRepository repo) : IParcelService
         return LabelFormatter.Format(parcel, customer!);
     }
 
+    public async Task<List<OverdueParcelDTO>?> GetOverdueParcelsAsync(
+        int hubId,
+        DateTimeOffset asOf,
+        int olderThanHours,
+        int limit
+    )
+    {
+        var hubExist = await repo.HubExist(hubId);
+        if (!hubExist)
+        {
+            return null;
+        }
+
+        var cutoff = asOf.ToUniversalTime().AddHours(-olderThanHours);
+
+        var parcels = await repo.GetOverdueAsync(
+            hubId,
+            cutoff,
+            limit
+        );
+        return parcels.Select(p => new OverdueParcelDTO(
+            p.Id,
+            p.TrackingCode,
+            p.Status,
+            p.CourierId,
+            Math.Round((asOf - p.CreatedAt).TotalHours, 1)
+        )).ToList();
+    }
+
     private static ParcelDto ToDto(Parcel p) => new(p.Id, p.TrackingCode, p.CustomerId, p.CourierId, p.ServiceLevel,
         p.Status, p.WeightGrams, p.DeclaredValueCents, p.CreatedAt, p.DeliveredAt);
+
+
 }
