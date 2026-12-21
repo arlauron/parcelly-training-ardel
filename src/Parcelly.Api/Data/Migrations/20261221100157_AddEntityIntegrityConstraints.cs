@@ -24,14 +24,14 @@ namespace Parcelly.Api.Data.Migrations
                                  )
                                  AND status IS DISTINCT FROM LOWER(TRIM(status));
                                  """);
-            
+
             migrationBuilder.Sql("""
                                  UPDATE parcels
                                  SET weight_grams = 1
                                  WHERE weight_grams IS NULL
                                     OR weight_grams <= 0;
                                  """);
-            
+
             migrationBuilder.AddColumn<string>(
                 name: "email_lower",
                 table: "customers",
@@ -54,7 +54,7 @@ namespace Parcelly.Api.Data.Migrations
                 name: "IX_parcels_tracking_code",
                 table: "parcels",
                 column: "tracking_code");
-            
+
 
             migrationBuilder.Sql("""
                                  -- R1: Courier must exist if assigned
