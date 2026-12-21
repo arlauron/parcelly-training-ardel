@@ -7,7 +7,7 @@ Dispatch also says the board is slow and sometimes errors."* Operations exported
 request logs: `app-logs.jsonl` in this folder (one JSON object per line). The production database at that time
 had the same data as your seeded database **before your Day 2 changes**; `seed --reset` gives you that state if you need it.
 
-## Part A — Investigate (60 min)
+## Part A — Investigate (60 min) 
 
 Use any tool that you script yourself (C# script, PowerShell `ConvertFrom-Json`, Python, `jq`, a SQL import). Keep the script in `scripts/day05/`.
 
