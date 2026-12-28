@@ -17,7 +17,7 @@ namespace Parcelly.Api.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.16")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -39,6 +39,10 @@ namespace Parcelly.Api.Data.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
 
+                    b.Property<bool>("IsPlaceholder")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_placeholder");
+
                     b.Property<int>("MaxActiveParcels")
                         .HasColumnType("integer")
                         .HasColumnName("max_active_parcels");
@@ -47,6 +51,11 @@ namespace Parcelly.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("name");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
 
                     b.HasKey("Id");
 
@@ -76,6 +85,16 @@ namespace Parcelly.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("email");
 
+                    b.Property<string>("EmailLower")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text")
+                        .HasColumnName("email_lower")
+                        .HasComputedColumnSql("lower(email)", true);
+
+                    b.Property<bool>("IsPlaceholder")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_placeholder");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
@@ -85,7 +104,15 @@ namespace Parcelly.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("phone");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("EmailLower")
+                        .HasDatabaseName("IX_Customers_Email_Lower");
 
                     b.ToTable("customers", (string)null);
                 });
@@ -117,6 +144,8 @@ namespace Parcelly.Api.Data.Migrations
                         .HasColumnName("parcel_id");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ParcelId");
 
                     b.ToTable("delivery_attempts", (string)null);
                 });
@@ -159,7 +188,7 @@ namespace Parcelly.Api.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<int?>("CourierId")
+                    b.Property<int>("CourierId")
                         .HasColumnType("integer")
                         .HasColumnName("courier_id");
 
@@ -200,7 +229,47 @@ namespace Parcelly.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("parcels", (string)null);
+                    b.HasIndex("CourierId");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("TrackingCode")
+                        .HasDatabaseName("IX_parcels_tracking_code");
+
+                    b.ToTable("parcels", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Parcel_DeliveredAt", "status <> 'delivered'\nOR delivered_at IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_Parcel_ServiceLevel", "service_level IS NOT NULL AND service_level IN\n('standard', 'express', 'same_day')");
+
+                            t.HasCheckConstraint("CK_Parcel_Status", "status IS NOT NULL AND status IN\n('created', 'assigned', 'out_for_delivery',\n 'delivered', 'failed', 'returned')");
+
+                            t.HasCheckConstraint("CK_Parcel_Weight", "weight_grams IS NOT NULL AND weight_grams >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Parcelly.Api.Data.Entities.DeliveryAttempt", b =>
+                {
+                    b.HasOne("Parcelly.Api.Data.Entities.Parcel", null)
+                        .WithMany()
+                        .HasForeignKey("ParcelId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Parcelly.Api.Data.Entities.Parcel", b =>
+                {
+                    b.HasOne("Parcelly.Api.Data.Entities.Courier", null)
+                        .WithMany()
+                        .HasForeignKey("CourierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Parcelly.Api.Data.Entities.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

@@ -15,6 +15,8 @@ public class Courier
     public string Name { get; set; } = "";
     public int MaxActiveParcels { get; set; } = 25;
     public bool IsActive { get; set; } = true;
+    public string Status { get; set; } = "pending_verification";
+    public bool IsPlaceholder { get; set; } = false;
 }
 
 public class Customer
@@ -25,6 +27,8 @@ public class Customer
     public string? Phone { get; set; }
     public string City { get; set; } = "";
     public DateTimeOffset CreatedAt { get; set; }
+    public string Status { get; set; } = "pending_verification";
+    public bool IsPlaceholder { get; set; } = false;
 }
 
 public class Parcel
