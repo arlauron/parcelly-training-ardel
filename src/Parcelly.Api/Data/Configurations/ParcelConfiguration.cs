@@ -11,11 +11,11 @@ public class ParcelConfiguration : IEntityTypeConfiguration<Parcel>
     {
         builder.ToTable("parcels");
 
-        // R1: Optional courier, but must reference a real courier
+        // R1: Required courier, including the placeholder for unresolved assignments
         builder.HasOne<Courier>()
             .WithMany()
             .HasForeignKey(p => p.CourierId)
-            .IsRequired(false)
+            .IsRequired()
             .OnDelete(DeleteBehavior.Restrict);
 
         // R2: Customer must exist

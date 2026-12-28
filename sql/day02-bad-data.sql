@@ -144,7 +144,7 @@
         count(*) over () as violations
     from parcels
     where weight_grams < 0
-    group by parcel_id
+    group by parcel_id;
     -- parcel_id | weight_grams | violations
     -- ----------+--------------+-----------
     -- 4         | -912         | 5
@@ -162,7 +162,7 @@
         delivered_at,
         count(*) over () as total_violations
     from parcels
-    where delivered_at is null and lower(status) = 'delivered'
+    where delivered_at is null and lower(status) = 'delivered';
     -- parcel_id | status    | delivered_at | total_violations
     -- ----------+-----------+--------------+-----------------
     -- 20003     | delivered | NULL         | 18
@@ -184,7 +184,7 @@
     -- 359952    | delivered | NULL         | 18
     -- 379949    | delivered | NULL         | 18
 
-| R8 | every `delivery_attempts.parcel_id` points to a real parcel |
+--| R8 | every `delivery_attempts.parcel_id` points to a real parcel |
     select
         p.id as parcel_id,
         da.id as attempt_id,
@@ -206,7 +206,7 @@
     -- 461465     | 500007    | 8
     -- 461466     | 500008    | 8
 
-| R9 | customer email is unique, ignoring upper/lower case |
+--| R9 | customer email is unique, ignoring upper/lower case |
     select
         c.id as customer_id,
         c.email,

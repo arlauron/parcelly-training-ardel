@@ -12,7 +12,7 @@ using Parcelly.Api.Data;
 namespace Parcelly.Api.Data.Migrations
 {
     [DbContext(typeof(ParcellyDbContext))]
-    [Migration("20261228044714_AddIntegrityConstraints")]
+    [Migration("20261228070939_AddIntegrityConstraints")]
     partial class AddIntegrityConstraints
     {
         /// <inheritdoc />
@@ -41,6 +41,10 @@ namespace Parcelly.Api.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
+
+                    b.Property<bool>("IsPlaceholder")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_placeholder");
 
                     b.Property<int>("MaxActiveParcels")
                         .HasColumnType("integer")
@@ -89,6 +93,10 @@ namespace Parcelly.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("email_lower")
                         .HasComputedColumnSql("lower(email)", true);
+
+                    b.Property<bool>("IsPlaceholder")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_placeholder");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -183,7 +191,7 @@ namespace Parcelly.Api.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
 
-                    b.Property<int?>("CourierId")
+                    b.Property<int>("CourierId")
                         .HasColumnType("integer")
                         .HasColumnName("courier_id");
 
@@ -257,7 +265,8 @@ namespace Parcelly.Api.Data.Migrations
                     b.HasOne("Parcelly.Api.Data.Entities.Courier", null)
                         .WithMany()
                         .HasForeignKey("CourierId")
-                        .OnDelete(DeleteBehavior.Restrict);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("Parcelly.Api.Data.Entities.Customer", null)
                         .WithMany()

@@ -1,12 +1,12 @@
 for each rule, how many rows break it, and what you do with them: **fix**, **delete**, or **keep and mark**, and why. Deleting delivery history is rarely right. Where the right answer is a business decision (for example what `lost?` should become), write who should decide and what you did until they do.
 
 | R1 | `parcels.courier_id` points to a real courier (or is NULL) |
-There are 35 rows reported with missing or invalid courier references.
-I would fix and mark these parcels to preserve their shipment history.
-Assuming approval from the Logistics Operations Department, I would preserve the original courier IDs, set invalid references to NULL, and mark them for review.
-To prevent future violations, I would add a nullable foreign key constraint and use account deactivation instead of physical deletion.
+There are 35 parcels with a courier ID that does not match an existing courier. The original R1 query excludes parcels whose courier ID is NULL.
+I would fix and mark these parcels to preserve their shipment history. For each invalid or NULL courier ID, the migration records the parcel ID, original courier ID, and placeholder courier ID in integrity_review so Logistics Operations can verify the assignment.
+I would assign these parcels to one shared Unknown courier. This courier has is_placeholder = true, is inactive, and has zero capacity. Ordinary couriers default to is_placeholder = false.
+To prevent future violations, the migration makes parcels.courier_id required and adds a foreign key that prevents deletion of a courier while parcels still reference it.
 
-After implementing the changes, I reran the R1 query and it returned zero rows. The migration saved the invalid courier IDs in `integrity_review`, set those references to `NULL`, and flagged the parcels for review.
+After implementing the changes, I expect the R1 query to return zero rows. Each affected parcel now references the placeholder courier and remains flagged for review until Logistics Operations identifies the correct courier.
 Before:
 -- parcel_id | courier_id | total_violations
 -- ----------+------------+-----------------
@@ -22,12 +22,23 @@ After:
 -- 0 rows follows --
 
 | R2 | `parcels.customer_id` points to a real customer |
-There are 13 rows with invalid customer references.
-I would fix and mark these parcels instead of deleting shipment history.
-Customer Operations and Logistics approved preserving unresolved customer IDs in integrity_review. The migration stages the foreign key with NOT VALID until verified customer mappings are available. After correcting the references, run `ALTER TABLE parcels VALIDATE CONSTRAINT "FK_parcels_customers_customer_id";`.
-To prevent future violations, I would enforce a NOT NULL foreign key constraint and deactivate customer accounts instead of deleting them.
+There are 13 parcels with invalid customer references.
+I would fix and mark these parcels to preserve their shipment history.
+The migration records each parcel ID, its original customer ID, and the replacement customer ID in integrity_review. It assigns all 13 parcels to one shared Unknown customer with is_placeholder = true. Ordinary customers default to is_placeholder = false.
+To prevent future violations, the migration keeps parcels.customer_id required and adds a validated foreign key. The database prevents deletion of a customer while parcels still reference that account.
 
-After implementing the changes, I still expect the R2 query to return 13 parcels. The migration recorded their original customer IDs in `integrity_review` and left the references unchanged. Once Customer Operations and Logistics verify the mappings, I’ll correct the references, confirm the query returns zero rows, and validate the foreign key.
+After implementing the changes, I expect the R2 query to return zero parcels because every customer_id now references an existing customer. The 13 affected parcels remain flagged in integrity_review so Customer Operations and Logistics can identify the correct customers and replace the placeholder assignments.
+Before:
+-- parcel_id | customer_id | total_violations
+-- ----------+-------------+-----------------
+-- 399977    | 25077       | 13
+-- 5         | 25005       | 13
+-- 33336     | 25036       | 13
+-- 10 rows follows --
+After:
+-- parcel_id | customer_id | total_violations
+-- ----------+-------------+-----------------
+-- 0 rows follows --
 
 | R3 | `status` is one of the six statuses, exactly (lower case, no spaces) |
 There are 194 rows with invalid status values or formatting.
