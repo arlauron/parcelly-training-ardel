@@ -1,4 +1,4 @@
- 1. Open parcels (`assigned` or `out_for_delivery`) per hub, through the courier's hub, largest first.
+-- 1. Open parcels (`assigned` or `out_for_delivery`) per hub, through the courier's hub, largest first.
     select
         c.hub_id,
         count(p.id) as parcel_count_per_hub
@@ -20,7 +20,7 @@
     -- 5      | 1720
     -- 6      | 1710
 
-2. Couriers with zero open parcels. Include their `is_active` flag. (A plain JOIN will miss them.)
+--2. Couriers with zero open parcels. Include their `is_active` flag. (A plain JOIN will miss them.)
     select
         c.id AS courier_id_with_no_open_parcels,
         c.is_active
@@ -42,7 +42,7 @@
     -- 119                             | false
     -- 120                             | false
 
-3. The board in SQL: courier 42's open parcels per service level, with the count and the oldest `created_at`.
+--3. The board in SQL: courier 42's open parcels per service level, with the count and the oldest `created_at`.
     select
         p.service_level,
         count(p.service_level) as parcels_per_service_level,
@@ -62,7 +62,7 @@
     -- same_day      | 13                        | 2026-11-01 14:40:05.000000 +00:00
     -- standard      | 90                        | 2026-11-01 15:46:35.000000 +00:00
 
-4. Top 5 customers by number of `returned` parcels. Break ties by customer id.
+--4. Top 5 customers by number of `returned` parcels. Break ties by customer id.
     with returned_parcels as (
         select *
         from parcels
@@ -86,7 +86,7 @@
     -- 16156       | 6
     -- 14706       | 6
 
-5. Average hours from `created_at` to `delivered_at` per service level, for delivered parcels created in October 2026 (Manila time). Ignore rows with no `delivered_at`. Does anything in the result look wrong?
+--5. Average hours from `created_at` to `delivered_at` per service level, for delivered parcels created in October 2026 (Manila time). Ignore rows with no `delivered_at`. Does anything in the result look wrong?
     select 
         service_level,
         round(
@@ -106,7 +106,7 @@
     -- standard      | 52.97
     -- From the results, the express average delivery hours is lower compared to overnight service. The result or the data is wrong since overnight delivieries should have been the faster option.
 
-6. How many parcels are `out_for_delivery` with 2 or more delivery attempts? *(If your EM has told you Day 2's fallback applies, this one is optional.)*
+--6. How many parcels are `out_for_delivery` with 2 or more delivery attempts? *(If your EM has told you Day 2's fallback applies, this one is optional.)*
     select count(*) as total_parcels_attempted_two_or_more_times
     from (
             select

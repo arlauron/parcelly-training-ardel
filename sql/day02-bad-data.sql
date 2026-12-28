@@ -1,19 +1,19 @@
-In `sql/day02-bad-data.sql`, one query per rule below that returns the rows breaking it, with the count:
+-- In `sql/day02-bad-data.sql`, one query per rule below that returns the rows breaking it, with the count:
+-- 
+-- | Rule | |
+-- |---|---|
+-- | R1 | `parcels.courier_id` points to a real courier (or is NULL) |
+-- | R2 | `parcels.customer_id` points to a real customer |
+-- | R3 | `status` is one of the six statuses, exactly (lower case, no spaces) |
+-- | R4 | `service_level` is `standard`, `express` or `same_day` |
+-- | R5 | `tracking_code` is unique |
+-- | R6 | `weight_grams` is positive |
+-- | R7 | a `delivered` parcel has a `delivered_at` |
+-- | R8 | every `delivery_attempts.parcel_id` points to a real parcel |
+-- | R9 | customer email is unique, ignoring upper/lower case |
 
-| Rule | |
-|---|---|
-| R1 | `parcels.courier_id` points to a real courier (or is NULL) |
-| R2 | `parcels.customer_id` points to a real customer |
-| R3 | `status` is one of the six statuses, exactly (lower case, no spaces) |
-| R4 | `service_level` is `standard`, `express` or `same_day` |
-| R5 | `tracking_code` is unique |
-| R6 | `weight_grams` is positive |
-| R7 | a `delivered` parcel has a `delivered_at` |
-| R8 | every `delivery_attempts.parcel_id` points to a real parcel |
-| R9 | customer email is unique, ignoring upper/lower case |
 
-
-| R1 | `parcels.courier_id` points to a real courier (or is NULL) |
+--| R1 | `parcels.courier_id` points to a real courier (or is NULL) |
     select
         p.id as parcel_id,
         p.courier_id,
@@ -33,7 +33,7 @@ In `sql/day02-bad-data.sql`, one query per rule below that returns the rows brea
     -- 59849     | 949        | 35
     -- 30 rows follows --
 
-| R2 | `parcels.customer_id` points to a real customer |
+--| R2 | `parcels.customer_id` points to a real customer |
     select
         p.id as parcel_id,
         p.customer_id,
@@ -58,7 +58,7 @@ In `sql/day02-bad-data.sql`, one query per rule below that returns the rows brea
     -- 333315    | 25015       | 13
     -- 366646    | 25046       | 13
 
-| R3 | `status` is one of the six statuses, exactly (lower case, no spaces) |
+--| R3 | `status` is one of the six statuses, exactly (lower case, no spaces) |
     select
         p.id as parcel_id,
         p.status,
@@ -83,7 +83,7 @@ In `sql/day02-bad-data.sql`, one query per rule below that returns the rows brea
     -- ...       | ...       | ...
     -- (190 additional rows omitted)
 
-| R4 | `service_level` is `standard`, `express` or `same_day` |
+--| R4 | `service_level` is `standard`, `express` or `same_day` |
     select
         id as parcel_id,
         service_level,
@@ -109,7 +109,7 @@ In `sql/day02-bad-data.sql`, one query per rule below that returns the rows brea
     -- 311145    | overnight     | 9
     -- 355594    | overnight     | 9
 
-| R5 | `tracking_code` is unique |
+--| R5 | `tracking_code` is unique |
     select
         p.id as parcel_id,
         p.tracking_code,
@@ -137,7 +137,7 @@ In `sql/day02-bad-data.sql`, one query per rule below that returns the rows brea
     -- 333343    | PCL-333343-9  | 12
     -- 333344    | PCL-333343-9  | 12
 
-| R6 | `weight_grams` is positive |
+--| R6 | `weight_grams` is positive |
     select
         id as parcel_id,
         weight_grams,
@@ -155,7 +155,7 @@ In `sql/day02-bad-data.sql`, one query per rule below that returns the rows brea
 
     -- Total violations: 5
 
-| R7 | a `delivered` parcel has a `delivered_at` |
+--| R7 | a `delivered` parcel has a `delivered_at` |
     select 
         id as parcel_id,
         status,
