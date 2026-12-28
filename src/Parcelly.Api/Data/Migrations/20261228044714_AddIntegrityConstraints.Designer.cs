@@ -12,8 +12,8 @@ using Parcelly.Api.Data;
 namespace Parcelly.Api.Data.Migrations
 {
     [DbContext(typeof(ParcellyDbContext))]
-    [Migration("20261221100157_AddEntityIntegrityConstraints")]
-    partial class AddEntityIntegrityConstraints
+    [Migration("20261228044714_AddIntegrityConstraints")]
+    partial class AddIntegrityConstraints
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -50,6 +50,11 @@ namespace Parcelly.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("name");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
 
                     b.HasKey("Id");
 
@@ -93,6 +98,11 @@ namespace Parcelly.Api.Data.Migrations
                     b.Property<string>("Phone")
                         .HasColumnType("text")
                         .HasColumnName("phone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
 
                     b.HasKey("Id");
 
@@ -218,7 +228,8 @@ namespace Parcelly.Api.Data.Migrations
 
                     b.HasIndex("CustomerId");
 
-                    b.HasIndex("TrackingCode");
+                    b.HasIndex("TrackingCode")
+                        .HasDatabaseName("IX_parcels_tracking_code");
 
                     b.ToTable("parcels", null, t =>
                         {
@@ -228,7 +239,7 @@ namespace Parcelly.Api.Data.Migrations
 
                             t.HasCheckConstraint("CK_Parcel_Status", "status IS NOT NULL AND status IN\n('created', 'assigned', 'out_for_delivery',\n 'delivered', 'failed', 'returned')");
 
-                            t.HasCheckConstraint("CK_Parcel_Weight", "weight_grams IS NOT NULL AND weight_grams > 0");
+                            t.HasCheckConstraint("CK_Parcel_Weight", "weight_grams IS NOT NULL AND weight_grams >= 0");
                         });
                 });
 

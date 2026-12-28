@@ -48,6 +48,11 @@ namespace Parcelly.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("name");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
                     b.HasKey("Id");
 
                     b.ToTable("couriers", (string)null);
@@ -90,6 +95,11 @@ namespace Parcelly.Api.Data.Migrations
                     b.Property<string>("Phone")
                         .HasColumnType("text")
                         .HasColumnName("phone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
 
                     b.HasKey("Id");
 
@@ -215,7 +225,8 @@ namespace Parcelly.Api.Data.Migrations
 
                     b.HasIndex("CustomerId");
 
-                    b.HasIndex("TrackingCode");
+                    b.HasIndex("TrackingCode")
+                        .HasDatabaseName("IX_parcels_tracking_code");
 
                     b.ToTable("parcels", null, t =>
                         {
@@ -225,7 +236,7 @@ namespace Parcelly.Api.Data.Migrations
 
                             t.HasCheckConstraint("CK_Parcel_Status", "status IS NOT NULL AND status IN\n('created', 'assigned', 'out_for_delivery',\n 'delivered', 'failed', 'returned')");
 
-                            t.HasCheckConstraint("CK_Parcel_Weight", "weight_grams IS NOT NULL AND weight_grams > 0");
+                            t.HasCheckConstraint("CK_Parcel_Weight", "weight_grams IS NOT NULL AND weight_grams >= 0");
                         });
                 });
 

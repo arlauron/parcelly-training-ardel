@@ -8,7 +8,8 @@ public static class ParcelStatuses
     public const string Delivered = "delivered";
     public const string Failed = "failed";
     public const string Returned = "returned";
-
+    public const string CustomerUnlocated = "customer_unlocated";
+    public const string PendingVerification = "pending_verification";
     /// <summary>Statuses that still need work from a courier.</summary>
     public static readonly string[] Open = [Created, Assigned, OutForDelivery];
 }

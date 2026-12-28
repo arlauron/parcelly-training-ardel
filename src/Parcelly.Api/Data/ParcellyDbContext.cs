@@ -17,6 +17,9 @@ public class ParcellyDbContext(DbContextOptions<ParcellyDbContext> options) : Db
     {
         b.Entity<Hub>().ToTable("hubs");
         b.Entity<Courier>().ToTable("couriers");
+        // b.Entity<Customer>().ToTable("customers");
+        // b.Entity<Parcel>().ToTable("parcels");
+        // b.Entity<DeliveryAttempt>().ToTable("delivery_attempts");
         b.ApplyConfiguration(new CustomerConfiguration());
         b.ApplyConfiguration(new ParcelConfiguration());
         b.ApplyConfiguration(new DeliveryAttemptConfiguration());

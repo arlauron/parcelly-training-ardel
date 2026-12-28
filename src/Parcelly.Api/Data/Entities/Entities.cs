@@ -13,6 +13,7 @@ public class Courier
     public int Id { get; set; }
     public int HubId { get; set; }
     public string Name { get; set; } = "";
+    public string Status { get; set; } = "pending_verification";
     public int MaxActiveParcels { get; set; } = 25;
     public bool IsActive { get; set; } = true;
 }
@@ -24,6 +25,7 @@ public class Customer
     public string Email { get; set; } = "";
     public string? Phone { get; set; }
     public string City { get; set; } = "";
+    public string Status { get; set; } = "pending_verification";
     public DateTimeOffset CreatedAt { get; set; }
 }
 

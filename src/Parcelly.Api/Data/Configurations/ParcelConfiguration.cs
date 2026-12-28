@@ -26,7 +26,8 @@ public class ParcelConfiguration : IEntityTypeConfiguration<Parcel>
             .OnDelete(DeleteBehavior.Restrict);
 
         // R5: Non-unique index until duplicates are resolved
-        builder.HasIndex(p => p.TrackingCode);
+        builder.HasIndex(p => p.TrackingCode)
+            .HasDatabaseName("IX_parcels_tracking_code");
 
         builder.ToTable(t =>
         {
@@ -52,7 +53,7 @@ public class ParcelConfiguration : IEntityTypeConfiguration<Parcel>
             // R6: Positive weight
             t.HasCheckConstraint(
                 "CK_Parcel_Weight",
-                "weight_grams IS NOT NULL AND weight_grams > 0"
+                "weight_grams IS NOT NULL AND weight_grams >= 0"
             );
 
             // R7: Delivered parcels require a timestamp

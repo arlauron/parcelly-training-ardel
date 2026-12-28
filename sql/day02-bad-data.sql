@@ -31,36 +31,7 @@ In `sql/day02-bad-data.sql`, one query per rule below that returns the rows brea
     -- 39903     | 903        | 35
     -- 49876     | 926        | 35
     -- 59849     | 949        | 35
-    -- 69822     | 922        | 35
-    -- 79795     | 945        | 35
-    -- 89768     | 918        | 35
-    -- 99741     | 941        | 35
-    -- 109714    | 914        | 35
-    -- 119687    | 937        | 35
-    -- 129660    | 910        | 35
-    -- 139633    | 933        | 35
-    -- 149606    | 906        | 35
-    -- 159579    | 929        | 35
-    -- 169552    | 902        | 35
-    -- 179525    | 925        | 35
-    -- 189498    | 948        | 35
-    -- 199471    | 921        | 35
-    -- 209444    | 944        | 35
-    -- 219417    | 917        | 35
-    -- 229390    | 940        | 35
-    -- 239363    | 913        | 35
-    -- 249336    | 936        | 35
-    -- 259309    | 909        | 35
-    -- 279255    | 905        | 35
-    -- 299201    | 901        | 35
-    -- 309174    | 924        | 35
-    -- 319147    | 947        | 35
-    -- 329120    | 920        | 35
-    -- 339093    | 943        | 35
-    -- 349066    | 916        | 35
-    -- 359039    | 939        | 35
-    -- 369012    | 912        | 35
-    -- 378985    | 935        | 35
+    -- 30 rows follows --
 
 | R2 | `parcels.customer_id` points to a real customer |
     select
@@ -167,11 +138,11 @@ In `sql/day02-bad-data.sql`, one query per rule below that returns the rows brea
     -- 333344    | PCL-333343-9  | 12
 
 | R6 | `weight_grams` is positive |
-    select 
+    select
         id as parcel_id,
         weight_grams,
         count(*) over () as violations
-    from parcels 
+    from parcels
     where weight_grams < 0
     group by parcel_id
     -- parcel_id | weight_grams | violations
