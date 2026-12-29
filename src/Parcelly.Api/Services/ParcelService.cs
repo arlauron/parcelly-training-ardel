@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.WebUtilities;
 using Parcelly.Api.Data.Entities;
 using Parcelly.Api.Domain;
 using Parcelly.Api.Dtos;
@@ -8,7 +10,8 @@ namespace Parcelly.Api.Services;
 public interface IParcelService
 {
     Task<ParcelDto?> GetAsync(long id);
-    Task<CourierBoardDto> GetCourierBoardAsync(int courierId, int page, int pageSize);
+    Task<CourierBoardDto> GetCourierBoardAsync(int courierId, int pageSize, BoardCursor? cursor);
+
     Task<Parcel> CreateAsync(Parcel parcel);
     Task<ParcelDto> AssignAsync(long parcelId, int courierId);
     Task<string?> GetLabelAsync(long parcelId);
@@ -22,25 +25,28 @@ public class ParcelService(IParcelRepository repo) : IParcelService
         return p is null ? null : ToDto(p);
     }
 
-    public async Task<CourierBoardDto> GetCourierBoardAsync(int courierId, int page, int pageSize)
+    public async Task<CourierBoardDto> GetCourierBoardAsync(int courierId, int pageSize, BoardCursor? cursor)
     {
-        var parcels = await repo.GetOpenParcelsForCourierAsync(courierId);
+        var totalOpen = await repo.CountOpenParcelsAsync(courierId);
+        var rows = await repo.GetBoardRowsAsync(courierId, pageSize, cursor);
+        var pageItems = rows.Take(pageSize).ToList();
+        string? nextCursor = null;
 
-        var items = new List<(string ServiceLevel, BoardItemDto Item)>();
-        foreach (var p in parcels)
+        if (rows.Count > pageSize)
         {
-            var customer = await repo.FindCustomerAsync(p.CustomerId);
-            var attempts = await repo.CountAttemptsAsync(p.Id);
-            items.Add((p.ServiceLevel, new BoardItemDto(p.Id, p.TrackingCode, customer?.Name ?? "?", p.Status, p.CreatedAt, attempts)));
+            var last = pageItems[^1].Item;
+            var position = new BoardCursor(last.CreatedAt, last.ParcelId);
+            nextCursor = WebEncoders.Base64UrlEncode(
+                JsonSerializer.SerializeToUtf8Bytes(position));
         }
 
-        var pageItems = items.OrderBy(i => i.Item.CreatedAt).Skip((page - 1) * pageSize).Take(pageSize).ToList();
         var groups = pageItems
-            .GroupBy(i => i.ServiceLevel)
-            .Select(g => new BoardGroupDto(g.Key, g.Count(), g.Select(x => x.Item).ToList()))
+            .GroupBy(row => row.ServiceLevel)
+            .Select(group => new BoardGroupDto(
+                group.Key, group.Count(), group.Select(row => row.Item).ToList()))
             .ToList();
 
-        return new CourierBoardDto(courierId, items.Count, page, pageSize, groups);
+        return new CourierBoardDto(courierId, totalOpen, nextCursor, pageSize, groups);
     }
 
     public async Task<Parcel> CreateAsync(Parcel parcel)
